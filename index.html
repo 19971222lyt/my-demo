@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>念宝 · AI宠物缅怀</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FBF6F0;
+  --cream: #EDD9BF;
+  --warm-yellow: #FAEBD4;
+  --light-gray: #EDE4D8;
+  --text-dark: #4A3B2C;
+  --text-mid: #8C7560;
+  --text-light: #BBA98E;
+  --accent: #D4956A;
+  --accent-deep: #B8733E;
+  --accent-light: #F2CBA8;
+  --white: #FFFCF8;
+  --shadow-soft: 0 4px 24px rgba(120,80,40,0.08);
+  --shadow-card: 0 2px 16px rgba(120,80,40,0.10);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  background: #E8D5BB;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* Phone Frame */
+.phone-wrap {
+  position: relative;
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.phone {
+  width: 375px;
+  height: 780px;
+  background: var(--bg);
+  border-radius: 44px;
+  overflow: hidden;
+  box-shadow: 0 32px 80px rgba(120,70,20,0.28), 0 0 0 1px rgba(180,120,60,0.15);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.phone-notch {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 120px; height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 18px 18px;
+  z-index: 100;
+}
+
+.phone-status {
+  height: 44px;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 24px 6px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-dark);
+  font-weight: 500;
+}
+
+/* Screens */
+.screen {
+  display: none;
+  height: calc(100% - 44px);
+  flex-direction: column;
+  animation: fadeIn 0.3s ease;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== SPLASH ===== */
+#splash {
+  background: linear-gradient(160deg, #FBF6F0 0%, #F0D9BC 100%);
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  cursor: pointer;
+}
+.splash-paw {
+  font-size: 64px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.splash-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 36px;
+  color: var(--text-dark);
+  font-weight: 600;
+  letter-spacing: 4px;
+}
+.splash-sub {
+  font-size: 14px;
+  color: var(--text-mid);
+  letter-spacing: 2px;
+}
+.splash-btn {
+  margin-top: 24px;
+  background: linear-gradient(120deg, #D4956A, #B8733E);
+  color: white;
+  border: none;
+  padding: 14px 40px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-family: 'Noto Sans SC', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+  box-shadow: 0 6px 20px rgba(184,115,62,0.35);
+}
+.splash-btn:hover { background: linear-gradient(120deg, #C4855A, #A8632E); transform: translateY(-1px); }
+
+/* ===== NAV BAR ===== */
+.nav-bar {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 0 16px;
+  background: var(--white);
+  border-top: 1px solid var(--light-gray);
+  margin-top: auto;
+  flex-shrink: 0;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px 16px;
+  border-radius: 12px;
+  transition: all 0.2s;
+}
+.nav-item:active { background: var(--warm-yellow); }
+.nav-icon { font-size: 22px; }
+.nav-label { font-size: 11px; color: var(--text-light); }
+.nav-item.active .nav-label { color: var(--accent-deep); font-weight: 500; }
+.nav-item.active .nav-icon { filter: none; }
+
+/* ===== SCROLL AREA ===== */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-area::-webkit-scrollbar { display: none; }
+
+/* ===== HOME SCREEN ===== */
+.home-header {
+  padding: 20px 20px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.home-logo {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 22px;
+  color: var(--text-dark);
+  font-weight: 600;
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.home-logo span { font-size: 20px; }
+.home-bell {
+  width: 36px; height: 36px;
+  background: var(--warm-yellow);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Hero card */
+.hero-card {
+  margin: 0 16px;
+  background: linear-gradient(135deg, #EEC99A, #E0A96D);
+  border-radius: 20px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-card::before {
+  content: '🐾';
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  font-size: 80px;
+  opacity: 0.12;
+}
+.hero-greeting {
+  font-size: 12px;
+  color: rgba(74,59,44,0.7);
+  letter-spacing: 1px;
+}
+.hero-name {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 24px;
+  color: #3A2A18;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.hero-desc {
+  font-size: 13px;
+  color: rgba(74,59,44,0.75);
+  margin-top: 6px;
+  line-height: 1.6;
+}
+.hero-avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #C47840, #A85E28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  margin-top: 16px;
+  border: 3px solid rgba(255,255,255,0.5);
+  box-shadow: 0 4px 12px rgba(120,60,0,0.2);
+}
+
+/* Section title */
+.section-title {
+  padding: 20px 20px 10px;
+  font-size: 13px;
+  color: var(--text-mid);
+  letter-spacing: 1px;
+  font-weight: 400;
+}
+
+/* Function cards */
+.func-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 16px;
+}
+.func-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: var(--shadow-card);
+}
+.func-card:active { transform: scale(0.97); }
+.func-icon { font-size: 28px; margin-bottom: 10px; }
+.func-title { font-size: 14px; color: var(--text-dark); font-weight: 500; }
+.func-desc { font-size: 11px; color: var(--text-light); margin-top: 3px; line-height: 1.4; }
+.func-card.featured {
+  grid-column: 1/-1;
+  background: linear-gradient(120deg, #F4EBE0, #EDE0D0);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.func-card.featured .func-icon { font-size: 36px; margin-bottom: 0; }
+.func-card.featured .func-content { flex: 1; }
+.func-card.featured .func-title { font-size: 16px; }
+.func-badge {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-top: 4px;
+}
+
+/* Daily message */
+.daily-msg {
+  margin: 16px;
+  background: var(--warm-yellow);
+  border-radius: var(--radius);
+  padding: 16px;
+  border-left: 3px solid var(--accent);
+}
+.daily-from { font-size: 11px; color: var(--text-mid); margin-bottom: 6px; }
+.daily-text {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 14px;
+  color: var(--text-dark);
+  line-height: 1.8;
+  font-style: italic;
+}
+
+/* ===== PROFILE SCREEN ===== */
+.profile-header {
+  background: linear-gradient(160deg, #F0D0A0, #E0A86A);
+  padding: 24px 20px 30px;
+}
+.profile-top {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.profile-avatar {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #C4A882, #A8896A);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  border: 3px solid rgba(255,255,255,0.7);
+  flex-shrink: 0;
+}
+.profile-info { flex: 1; }
+.profile-pet-name {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 22px;
+  color: var(--text-dark);
+  font-weight: 600;
+}
+.profile-pet-breed { font-size: 13px; color: var(--text-mid); margin-top: 2px; }
+.profile-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.tag {
+  background: rgba(255,255,255,0.6);
+  color: var(--text-dark);
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  backdrop-filter: blur(4px);
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: rgba(90,87,83,0.1);
+  margin-top: 20px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.stat-item {
+  background: rgba(255,255,255,0.5);
+  padding: 12px;
+  text-align: center;
+}
+.stat-num { font-size: 20px; color: var(--text-dark); font-weight: 600; }
+.stat-label { font-size: 11px; color: var(--text-mid); margin-top: 2px; }
+
+.memories-list { padding: 0 16px 16px; }
+.memory-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--light-gray);
+  cursor: pointer;
+}
+.memory-thumb {
+  width: 64px; height: 64px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #EDE0CF, #DDD0BF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.memory-info { flex: 1; }
+.memory-title { font-size: 14px; color: var(--text-dark); font-weight: 500; }
+.memory-desc { font-size: 12px; color: var(--text-mid); margin-top: 3px; line-height: 1.5; }
+.memory-date { font-size: 11px; color: var(--text-light); margin-top: 5px; }
+
+/* ===== VIDEO GEN SCREEN ===== */
+.screen-header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg);
+}
+.back-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--light-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.screen-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 18px;
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+.upload-area {
+  margin: 0 16px;
+  border: 2px dashed var(--cream);
+  border-radius: 20px;
+  padding: 32px 20px;
+  text-align: center;
+  background: var(--warm-yellow);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.upload-area:hover { border-color: var(--accent); background: #F5EAD8; }
+.upload-icon { font-size: 40px; margin-bottom: 12px; }
+.upload-hint { font-size: 14px; color: var(--text-dark); font-weight: 500; }
+.upload-sub { font-size: 12px; color: var(--text-mid); margin-top: 4px; }
+
+.preview-photos {
+  display: flex;
+  gap: 10px;
+  padding: 16px;
+  overflow-x: auto;
+}
+.preview-photos::-webkit-scrollbar { display: none; }
+.photo-chip {
+  width: 72px; height: 72px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #DDD0BF, #C8BAA8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  flex-shrink: 0;
+  position: relative;
+}
+.photo-chip.add-more {
+  background: var(--light-gray);
+  border: 2px dashed var(--cream);
+  font-size: 22px;
+  color: var(--text-mid);
+}
+
+.style-select { padding: 0 16px 8px; }
+.style-label { font-size: 13px; color: var(--text-mid); margin-bottom: 10px; }
+.style-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.style-opt {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1.5px solid var(--cream);
+  font-size: 12px;
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--white);
+}
+.style-opt.sel { background: var(--accent); color: white; border-color: var(--accent); }
+
+.gen-btn {
+  margin: 12px 16px;
+  width: calc(100% - 32px);
+  background: linear-gradient(120deg, #D4956A, #B8733E);
+  color: white;
+  border: none;
+  padding: 16px;
+  border-radius: 30px;
+  font-size: 16px;
+  font-family: 'Noto Sans SC', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+  box-shadow: 0 6px 18px rgba(184,115,62,0.3);
+}
+.gen-btn:active { transform: scale(0.98); }
+
+/* Loading state */
+.loading-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(249,246,243,0.92);
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  backdrop-filter: blur(4px);
+  z-index: 50;
+}
+.loading-overlay.show { display: flex; }
+.loading-paw { font-size: 48px; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.85); opacity: 0.6; }
+}
+.loading-text { font-family: 'Noto Serif SC', serif; font-size: 16px; color: var(--text-dark); }
+.loading-sub { font-size: 12px; color: var(--text-mid); }
+.progress-bar { width: 180px; height: 4px; background: var(--light-gray); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 4px; animation: progress 8s linear forwards; }
+@keyframes progress { from { width: 0; } to { width: 100%; } }
+
+/* Video result */
+.video-result {
+  display: none;
+  margin: 16px;
+  background: #1a1712;
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 9/16;
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 220px;
+}
+.video-result.show { display: flex; }
+.video-result::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(90,70,50,0.3), rgba(20,15,10,0.8));
+}
+.video-emoji { font-size: 52px; position: relative; z-index: 1; animation: float 3s ease-in-out infinite; }
+.video-label { font-size: 12px; color: rgba(255,255,255,0.7); position: relative; z-index: 1; letter-spacing: 1px; }
+.video-watermark {
+  position: absolute;
+  top: 12px; right: 12px;
+  background: rgba(0,0,0,0.4);
+  color: rgba(255,255,255,0.6);
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  z-index: 2;
+}
+
+/* ===== TODAY SCREEN ===== */
+.today-header {
+  padding: 20px;
+  background: linear-gradient(135deg, #F4EBE0, #EDE0CF);
+}
+.today-date { font-size: 12px; color: var(--text-mid); letter-spacing: 2px; }
+.today-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 22px;
+  color: var(--text-dark);
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.timeline { padding: 16px; display: flex; flex-direction: column; gap: 0; }
+.timeline-item {
+  display: flex;
+  gap: 16px;
+  padding-bottom: 24px;
+  position: relative;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 32px;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--cream);
+}
+.timeline-item:last-child::before { display: none; }
+.timeline-dot {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--warm-yellow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  border: 2px solid var(--cream);
+  position: relative;
+  z-index: 1;
+}
+.timeline-content { flex: 1; }
+.timeline-year { font-size: 11px; color: var(--text-light); margin-bottom: 4px; }
+.timeline-card {
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  box-shadow: var(--shadow-card);
+}
+.timeline-card-title { font-size: 14px; color: var(--text-dark); font-weight: 500; }
+.timeline-card-text { font-size: 12px; color: var(--text-mid); margin-top: 4px; line-height: 1.6; }
+.timeline-card-img {
+  margin-top: 10px;
+  height: 90px;
+  background: linear-gradient(135deg, #EDE0CF, #DDD0BF);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+.ai-voice {
+  margin: 0 16px 16px;
+  background: linear-gradient(120deg, #F4EBE0, #EDE5D8);
+  border-radius: var(--radius);
+  padding: 16px;
+  border-left: 3px solid var(--accent);
+}
+.ai-voice-from { font-size: 11px; color: var(--accent-deep); font-weight: 500; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+.ai-voice-text {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 14px;
+  color: var(--text-dark);
+  line-height: 1.9;
+}
+
+/* ===== MEMBER SCREEN ===== */
+.member-hero {
+  background: linear-gradient(150deg, #D4956A, #B8733E);
+  padding: 28px 20px 24px;
+  color: white;
+  text-align: center;
+}
+.member-icon { font-size: 40px; margin-bottom: 10px; }
+.member-title { font-family: 'Noto Serif SC', serif; font-size: 22px; letter-spacing: 2px; }
+.member-sub { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+
+.plan-cards { display: flex; gap: 10px; padding: 20px 16px 0; }
+.plan-card {
+  flex: 1;
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 16px 10px;
+  text-align: center;
+  cursor: pointer;
+  border: 2px solid transparent;
+  box-shadow: var(--shadow-card);
+  transition: all 0.2s;
+}
+.plan-card.best {
+  border-color: var(--accent);
+  position: relative;
+}
+.plan-best-badge {
+  position: absolute;
+  top: -10px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: white;
+  font-size: 10px;
+  padding: 2px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.plan-period { font-size: 12px; color: var(--text-mid); margin-bottom: 8px; }
+.plan-price { font-size: 24px; color: var(--text-dark); font-weight: 600; }
+.plan-unit { font-size: 12px; color: var(--text-mid); margin-top: 2px; }
+
+.benefits-list { padding: 20px 16px; }
+.benefit-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--light-gray);
+}
+.benefit-check { color: var(--accent); font-size: 16px; }
+.benefit-text { font-size: 13px; color: var(--text-dark); }
+.benefit-tag {
+  margin-left: auto;
+  font-size: 10px;
+  background: var(--warm-yellow);
+  color: var(--accent-deep);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.pay-btn {
+  margin: 8px 16px 20px;
+  width: calc(100% - 32px);
+  background: linear-gradient(120deg, #D4956A, #B8733E);
+  color: white;
+  border: none;
+  padding: 16px;
+  border-radius: 30px;
+  font-size: 16px;
+  font-family: 'Noto Sans SC', sans-serif;
+  cursor: pointer;
+  letter-spacing: 1px;
+  box-shadow: 0 6px 18px rgba(184,115,62,0.3);
+}
+.pay-note { text-align: center; font-size: 11px; color: var(--text-light); padding-bottom: 8px; }
+
+/* ===== ME SCREEN ===== */
+.me-header {
+  padding: 24px 20px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.me-avatar {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #DDD0BF, #C8BAA8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+.me-name { font-size: 18px; color: var(--text-dark); font-weight: 500; }
+.me-level { font-size: 12px; color: var(--accent-deep); margin-top: 2px; }
+
+.me-menu { padding: 0 16px; }
+.menu-group {
+  background: var(--white);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-card);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--light-gray);
+  transition: background 0.15s;
+}
+.menu-item:last-child { border-bottom: none; }
+.menu-item:active { background: var(--warm-yellow); }
+.menu-item-icon { font-size: 18px; width: 24px; text-align: center; }
+.menu-item-text { font-size: 14px; color: var(--text-dark); flex: 1; }
+.menu-item-arrow { color: var(--text-light); font-size: 12px; }
+.menu-item-badge {
+  background: var(--accent);
+  color: white;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* ===== COMMUNITY SCREEN ===== */
+.community-header {
+  padding: 16px 20px 0;
+  background: var(--bg);
+}
+.community-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1.5px solid var(--light-gray);
+  margin-top: 4px;
+}
+.ctab {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0 12px;
+  font-size: 14px;
+  color: var(--text-mid);
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s;
+}
+.ctab.active { color: var(--accent-deep); font-weight: 500; }
+.ctab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 20%; right: 20%;
+  height: 2.5px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+/* AI Gallery - masonry-like grid */
+.ai-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 12px 0;
+}
+.gallery-card {
+  background: var(--white);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.gallery-card:active { transform: scale(0.97); }
+.gallery-card.tall { grid-row: span 2; }
+.gallery-thumb {
+  background: linear-gradient(135deg, #EDE0CF, #D8C9B5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  position: relative;
+}
+.gallery-thumb.h-short { height: 110px; }
+.gallery-thumb.h-tall { height: 230px; }
+.gallery-type-badge {
+  position: absolute;
+  top: 8px; left: 8px;
+  background: rgba(0,0,0,0.35);
+  color: white;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  backdrop-filter: blur(4px);
+}
+.gallery-type-badge.video { background: rgba(196,168,130,0.85); }
+.gallery-type-badge.img { background: rgba(90,87,83,0.55); }
+.gallery-info { padding: 8px 10px 10px; }
+.gallery-pet { font-size: 13px; color: var(--text-dark); font-weight: 500; }
+.gallery-meta { font-size: 11px; color: var(--text-light); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+.gallery-likes { display: flex; align-items: center; gap: 3px; }
+
+/* Memories feed */
+.mem-feed { padding: 12px 12px 0; display: flex; flex-direction: column; gap: 12px; }
+.mem-card {
+  background: var(--white);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+.mem-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px 0;
+}
+.mem-user-ava {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #DDD0BF, #C8BAA8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.mem-user-name { font-size: 13px; color: var(--text-dark); font-weight: 500; }
+.mem-user-time { font-size: 11px; color: var(--text-light); }
+.mem-text { padding: 8px 14px 10px; font-size: 13px; color: var(--text-dark); line-height: 1.7; }
+.mem-imgs {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 2px;
+}
+.mem-imgs.one .mem-img { height: 160px; }
+.mem-imgs.two { grid-template-columns: 1fr 1fr; }
+.mem-imgs.two .mem-img { height: 120px; }
+.mem-img {
+  background: linear-gradient(135deg, #EDE0CF, #D8C9B5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+}
+.mem-actions {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid var(--light-gray);
+}
+.mem-action {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 0;
+  font-size: 12px;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.mem-action:active { background: var(--warm-yellow); }
+.mem-action.liked { color: #E07A7A; }
+
+/* Post float btn */
+.post-fab {
+  position: absolute;
+  bottom: 80px; right: 16px;
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, #D4956A, #B8733E);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 16px rgba(184,115,62,0.45);
+  cursor: pointer;
+  z-index: 10;
+  transition: transform 0.2s;
+}
+.post-fab:active { transform: scale(0.92); }
+
+/* Post modal */
+.post-modal {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(90,87,83,0.5);
+  z-index: 60;
+  align-items: flex-end;
+  backdrop-filter: blur(3px);
+}
+.post-modal.show { display: flex; }
+.post-sheet {
+  width: 100%;
+  background: var(--bg);
+  border-radius: 24px 24px 0 0;
+  padding: 20px;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(60px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.post-sheet-title { font-family: 'Noto Serif SC', serif; font-size: 17px; color: var(--text-dark); font-weight: 600; margin-bottom: 16px; }
+.post-type-row { display: flex; gap: 10px; margin-bottom: 16px; }
+.post-type-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--cream);
+  background: var(--white);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 13px;
+  color: var(--text-dark);
+}
+.post-type-btn .ptype-icon { font-size: 24px; margin-bottom: 4px; }
+.post-type-btn.sel { border-color: var(--accent); background: var(--warm-yellow); }
+.post-close {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 30px;
+  border: 1.5px solid var(--cream);
+  background: var(--white);
+  font-size: 14px;
+  color: var(--text-mid);
+  cursor: pointer;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+/* ===== MULTI-PET SWITCHER ===== */
+.pet-switcher {
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px 0;
+  overflow-x: auto;
+}
+.pet-switcher::-webkit-scrollbar { display: none; }
+.pet-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.pet-chip-ring {
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: var(--light-gray);
+  transition: all 0.2s;
+}
+.pet-chip.active .pet-chip-ring {
+  background: linear-gradient(135deg, #D4956A, #B8733E);
+}
+.pet-chip-ava {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #EDD9BF, #D4BA96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  border: 2px solid var(--bg);
+}
+.pet-chip-name {
+  font-size: 11px;
+  color: var(--text-mid);
+  font-weight: 400;
+}
+.pet-chip.active .pet-chip-name {
+  color: var(--accent-deep);
+  font-weight: 500;
+}
+.pet-chip-add .pet-chip-ring {
+  background: none;
+  border: 2px dashed var(--cream);
+}
+.pet-chip-add .pet-chip-ava {
+  background: transparent;
+  font-size: 20px;
+  color: var(--text-light);
+}
+
+/* ===== SIDEBAR HINT ===== */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 140px;
+}
+.sidebar-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 14px;
+  color: #8A8480;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.page-btn {
+  background: rgba(255,255,255,0.7);
+  border: 1.5px solid rgba(200,186,168,0.5);
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #5A5753;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  font-family: 'Noto Sans SC', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.page-btn:hover, .page-btn.active {
+  background: white;
+  border-color: #C4A882;
+  color: #5A5753;
+  box-shadow: 0 4px 12px rgba(90,87,83,0.12);
+}
+</style>
+</head>
+<body>
+
+<div class="phone-wrap">
+  <!-- Phone -->
+  <div class="phone">
+    <div class="phone-notch"></div>
+    <div class="phone-status">
+      <span>9:41</span>
+      <span>📶 🔋</span>
+    </div>
+
+    <!-- SPLASH -->
+    <div class="screen active" id="splash">
+      <div class="splash-paw">🐾</div>
+      <div class="splash-title">念宝</div>
+      <div class="splash-sub">藏起每一份温柔回忆</div>
+      <button class="splash-btn" onclick="goTo('home')">开始使用</button>
+    </div>
+
+    <!-- HOME -->
+    <div class="screen" id="home">
+      <div class="home-header">
+        <div class="home-logo"><span>🐾</span>念宝</div>
+        <div class="home-bell">🔔</div>
+      </div>
+      <div class="scroll-area">
+        <div class="hero-card" id="homeHeroCard">
+          <div class="hero-greeting">主人，今天也辛苦了</div>
+          <div class="hero-name" id="homeHeroName">毛球的纪念空间</div>
+          <div class="hero-desc">它以另一种方式，一直陪在你身边</div>
+          <div class="hero-avatar" id="homeHeroAvatar">🐈</div>
+        </div>
+
+        <!-- Home pet switcher -->
+        <div class="pet-switcher" id="homePetSwitcher" style="padding-top:12px;">
+          <div class="pet-chip active" onclick="switchHomePet(this,0)">
+            <div class="pet-chip-ring"><div class="pet-chip-ava">🐈</div></div>
+            <div class="pet-chip-name">毛球</div>
+          </div>
+          <div class="pet-chip" onclick="switchHomePet(this,1)">
+            <div class="pet-chip-ring"><div class="pet-chip-ava">🐕</div></div>
+            <div class="pet-chip-name">饼干</div>
+          </div>
+          <div class="pet-chip" onclick="switchHomePet(this,2)">
+            <div class="pet-chip-ring"><div class="pet-chip-ava">🐇</div></div>
+            <div class="pet-chip-name">雪球</div>
+          </div>
+          <div class="pet-chip pet-chip-add">
+            <div class="pet-chip-ring"><div class="pet-chip-ava">＋</div></div>
+            <div class="pet-chip-name">添加</div>
+          </div>
+        </div>
+
+        <div class="section-title">核心功能</div>
+        <div class="func-grid">
+          <div class="func-card featured" onclick="goTo('video')">
+            <div class="func-icon">🎬</div>
+            <div class="func-content">
+              <div class="func-title">AI时光回溯视频</div>
+              <div class="func-desc">上传照片，生成它的日常短片</div>
+              <div class="func-badge">核心功能</div>
+            </div>
+          </div>
+          <div class="func-card" onclick="goTo('today')">
+            <div class="func-icon">📅</div>
+            <div class="func-title">那年今日</div>
+            <div class="func-desc">重温每个重要纪念日</div>
+          </div>
+          <div class="func-card" onclick="goTo('profile')">
+            <div class="func-icon">📷</div>
+            <div class="func-title">时光纪念库</div>
+            <div class="func-desc">所有回忆，安心收藏</div>
+          </div>
+        </div>
+
+        <div class="daily-msg">
+          <div class="daily-from">🐾 毛球今日寄语</div>
+          <div class="daily-text">「主人，今天我也在默默陪着你呀，记得好好吃饭哦～」</div>
+        </div>
+
+        <div style="height:16px;"></div>
+      </div>
+      <div class="nav-bar">
+        <div class="nav-item active" onclick="goTo('home')"><span class="nav-icon">🏠</span><span class="nav-label">首页</span></div>
+        <div class="nav-item" onclick="goTo('profile')"><span class="nav-icon">📁</span><span class="nav-label">档案</span></div>
+        <div class="nav-item" onclick="goTo('community')"><span class="nav-icon">🌿</span><span class="nav-label">社区</span></div>
+        <div class="nav-item" onclick="goTo('member')"><span class="nav-icon">⭐</span><span class="nav-label">会员</span></div>
+        <div class="nav-item" onclick="goTo('me')"><span class="nav-icon">👤</span><span class="nav-label">我的</span></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="profile">
+      <div class="scroll-area">
+        <!-- Pet Switcher -->
+        <div class="pet-switcher" id="profilePetSwitcher">
+          <div class="pet-chip active" onclick="switchPet(this, 0)">
+            <div class="pet-chip-ring"><div class="pet-chip-ava">🐈</div></div>
+            <div class="pet-chip-name">毛球</div>
+          </div>
+          <div class="pet-chip" onclick="switchPet(this, 1)">
+            <div class="pet-chip-ring"><div class="pet-chip-ava">🐕</div></div>
+            <div class="pet-chip-name">饼干</div>
+          </div>
+          <div class="pet-chip" onclick="switchPet(this, 2)">
+            <div class="pet-chip-ring"><div class="pet-chip-ava">🐇</div></div>
+            <div class="pet-chip-name">雪球</div>
+          </div>
+          <div class="pet-chip pet-chip-add">
+            <div class="pet-chip-ring"><div class="pet-chip-ava">＋</div></div>
+            <div class="pet-chip-name">添加</div>
+          </div>
+        </div>
+
+        <div class="profile-header" id="profileHeader"></div>
+
+        <div class="section-title">珍贵回忆</div>
+        <div class="memories-list">
+          <div class="memory-item">
+            <div class="memory-thumb">🏠</div>
+            <div class="memory-info">
+              <div class="memory-title">第一次带它回家</div>
+              <div class="memory-desc">那天下着小雨，它缩在纸箱里，眼睛圆圆的...</div>
+              <div class="memory-date">2015年3月15日</div>
+            </div>
+          </div>
+          <div class="memory-item">
+            <div class="memory-thumb">🎂</div>
+            <div class="memory-info">
+              <div class="memory-title">毛球1岁生日</div>
+              <div class="memory-desc">买了小蛋糕，它把鱼片都挑出来吃掉了😂</div>
+              <div class="memory-date">2016年3月12日</div>
+            </div>
+          </div>
+          <div class="memory-item">
+            <div class="memory-thumb">☀️</div>
+            <div class="memory-info">
+              <div class="memory-title">它最爱的午后角落</div>
+              <div class="memory-desc">窗台边的那片阳光，是它永远的领地</div>
+              <div class="memory-date">2021年7月20日</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div class="nav-item" onclick="goTo('home')"><span class="nav-icon">🏠</span><span class="nav-label">首页</span></div>
+        <div class="nav-item active" onclick="goTo('profile')"><span class="nav-icon">📁</span><span class="nav-label">档案</span></div>
+        <div class="nav-item" onclick="goTo('community')"><span class="nav-icon">🌿</span><span class="nav-label">社区</span></div>
+        <div class="nav-item" onclick="goTo('member')"><span class="nav-icon">⭐</span><span class="nav-label">会员</span></div>
+        <div class="nav-item" onclick="goTo('me')"><span class="nav-icon">👤</span><span class="nav-label">我的</span></div>
+      </div>
+    </div>
+
+    <!-- VIDEO GEN -->
+    <div class="screen" id="video">
+      <div class="screen-header">
+        <div class="back-btn" onclick="goTo('home')">←</div>
+        <div class="screen-title">AI时光回溯视频</div>
+      </div>
+      <div class="scroll-area">
+        <div style="padding:0 16px 8px; font-size:13px; color:var(--text-mid);">上传毛球的照片，让AI还原它的日常瞬间</div>
+        
+        <div class="preview-photos">
+          <div class="photo-chip">🐈</div>
+          <div class="photo-chip">🐾</div>
+          <div class="photo-chip">😺</div>
+          <div class="photo-chip add-more">＋</div>
+        </div>
+
+        <div class="style-select">
+          <div class="style-label">生成风格</div>
+          <div class="style-opts">
+            <div class="style-opt sel" onclick="selStyle(this)">温暖日常</div>
+            <div class="style-opt" onclick="selStyle(this)">慵懒午后</div>
+            <div class="style-opt" onclick="selStyle(this)">窗台时光</div>
+          </div>
+        </div>
+
+        <div style="padding: 12px 16px 4px;">
+          <div class="style-label">习性描述（可选）</div>
+          <div style="background:var(--white);border:1.5px solid var(--cream);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text-mid);line-height:1.6;">喜欢趴在窗台晒太阳，会跟着人走来走去，特别爱在饭碗旁边等待...</div>
+        </div>
+
+        <div class="video-result" id="videoResult">
+          <div class="video-watermark">免费版·水印</div>
+          <div class="video-emoji">🐈</div>
+          <div class="video-label">毛球的日常时光 · 15s</div>
+        </div>
+
+        <button class="gen-btn" onclick="generateVideo()">✨ 生成回忆视频</button>
+        <div style="text-align:center;font-size:11px;color:var(--text-light);padding-bottom:16px;">免费版·480P带水印 · 升级会员享1080P无水印</div>
+      </div>
+
+      <!-- Loading overlay -->
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-paw">🐾</div>
+        <div class="loading-text">正在生成回忆...</div>
+        <div class="loading-sub">AI还原毛球的日常，稍等哦</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <!-- TODAY -->
+    <div class="screen" id="today">
+      <div class="screen-header">
+        <div class="back-btn" onclick="goTo('home')">←</div>
+        <div class="screen-title">那年今日</div>
+      </div>
+      <div class="scroll-area">
+        <div class="today-header">
+          <div class="today-date">TODAY · 2024年3月15日</div>
+          <div class="today-title">与毛球相遇的第9年</div>
+        </div>
+
+        <div class="ai-voice">
+          <div class="ai-voice-from">🐾 毛球寄语</div>
+          <div class="ai-voice-text">「主人，谢谢你还记得我们的相遇日，那天的雨声我还记得哦，你的怀抱好温暖～ 一直都在的。」</div>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot">🏠</div>
+            <div class="timeline-content">
+              <div class="timeline-year">2015年 · 相遇</div>
+              <div class="timeline-card">
+                <div class="timeline-card-title">毛球第一次回家</div>
+                <div class="timeline-card-text">那是个下着小雨的周五，我在路边纸箱里发现了你，圆圆的眼睛望着我...</div>
+                <div class="timeline-card-img">🐈</div>
+              </div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">🎂</div>
+            <div class="timeline-content">
+              <div class="timeline-year">2016年 · 1岁生日</div>
+              <div class="timeline-card">
+                <div class="timeline-card-title">毛球1岁啦！</div>
+                <div class="timeline-card-text">买了特制小蛋糕，它把鱼片全挑出来，底下的蛋糕碰都没碰😄</div>
+              </div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">☀️</div>
+            <div class="timeline-content">
+              <div class="timeline-year">2021年 · 最后的夏天</div>
+              <div class="timeline-card">
+                <div class="timeline-card-title">最爱的窗台时光</div>
+                <div class="timeline-card-text">每天下午3点，那片阳光正好，它趴在那里，半眯着眼，尾巴轻轻摇...</div>
+                <div class="timeline-card-img">☀️</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBER -->
+    <div class="screen" id="member">
+      <div class="member-hero">
+        <div class="member-icon">⭐</div>
+        <div class="member-title">念宝会员</div>
+        <div class="member-sub">解锁所有AI功能，让回忆更完整</div>
+      </div>
+      <div class="scroll-area">
+        <div class="plan-cards">
+          <div class="plan-card" onclick="selectPlan(this)">
+            <div class="plan-period">月度</div>
+            <div class="plan-price">¥19.9</div>
+            <div class="plan-unit">/ 月</div>
+          </div>
+          <div class="plan-card best" onclick="selectPlan(this)">
+            <div class="plan-best-badge">最划算</div>
+            <div class="plan-period">年度</div>
+            <div class="plan-price">¥99</div>
+            <div class="plan-unit">≈¥8.3/月</div>
+          </div>
+          <div class="plan-card" onclick="selectPlan(this)">
+            <div class="plan-period">永久</div>
+            <div class="plan-price">¥199</div>
+            <div class="plan-unit">一次付清</div>
+          </div>
+        </div>
+
+        <div class="benefits-list">
+          <div style="font-size:13px;color:var(--text-mid);margin-bottom:10px;">会员专属权益</div>
+          <div class="benefit-item"><span class="benefit-check">✓</span><span class="benefit-text">AI视频 1080P高清无水印</span><span class="benefit-tag">无限生成</span></div>
+          <div class="benefit-item"><span class="benefit-check">✓</span><span class="benefit-text">视频永久保存 · 无限存储</span></div>
+          <div class="benefit-item"><span class="benefit-check">✓</span><span class="benefit-text">那年今日 · 无限回顾</span></div>
+          <div class="benefit-item"><span class="benefit-check">✓</span><span class="benefit-text">AI寄语自定义风格</span></div>
+          <div class="benefit-item"><span class="benefit-check">✓</span><span class="benefit-text">批量下载 · 加密备份</span></div>
+          <div class="benefit-item"><span class="benefit-check">✓</span><span class="benefit-text">专属纪念主题模板</span></div>
+        </div>
+
+        <button class="pay-btn">微信支付 · 立即开通</button>
+        <div class="pay-note">7天无理由退款 · 未使用权益全额退款</div>
+      </div>
+      <div class="nav-bar">
+        <div class="nav-item" onclick="goTo('home')"><span class="nav-icon">🏠</span><span class="nav-label">首页</span></div>
+        <div class="nav-item" onclick="goTo('profile')"><span class="nav-icon">📁</span><span class="nav-label">档案</span></div>
+        <div class="nav-item" onclick="goTo('community')"><span class="nav-icon">🌿</span><span class="nav-label">社区</span></div>
+        <div class="nav-item active" onclick="goTo('member')"><span class="nav-icon">⭐</span><span class="nav-label">会员</span></div>
+        <div class="nav-item" onclick="goTo('me')"><span class="nav-icon">👤</span><span class="nav-label">我的</span></div>
+      </div>
+    </div>
+
+    <!-- ME -->
+    <div class="screen" id="me">
+      <div class="scroll-area">
+        <div class="me-header">
+          <div class="me-avatar">👤</div>
+          <div>
+            <div class="me-name">宠物主人</div>
+            <div class="me-level">⭐ 年度会员 · 有效期至2025.03</div>
+          </div>
+        </div>
+
+        <div class="me-menu">
+          <div class="menu-group">
+            <div class="menu-item"><span class="menu-item-icon">🐾</span><span class="menu-item-text">我的宠物档案</span><span class="menu-item-badge">1只</span></div>
+            <div class="menu-item"><span class="menu-item-icon">🎬</span><span class="menu-item-text">AI视频记录</span><span class="menu-item-arrow">›</span></div>
+            <div class="menu-item"><span class="menu-item-icon">🖼️</span><span class="menu-item-text">时光纪念库</span><span class="menu-item-arrow">›</span></div>
+          </div>
+          <div class="menu-group">
+            <div class="menu-item"><span class="menu-item-icon">🔒</span><span class="menu-item-text">隐私设置</span><span class="menu-item-arrow">›</span></div>
+            <div class="menu-item"><span class="menu-item-icon">☁️</span><span class="menu-item-text">云端备份</span><span class="menu-item-arrow">›</span></div>
+            <div class="menu-item"><span class="menu-item-icon">🔔</span><span class="menu-item-text">寄语推送设置</span><span class="menu-item-arrow">›</span></div>
+          </div>
+          <div class="menu-group">
+            <div class="menu-item"><span class="menu-item-icon">📋</span><span class="menu-item-text">隐私政策</span><span class="menu-item-arrow">›</span></div>
+            <div class="menu-item"><span class="menu-item-icon">💬</span><span class="menu-item-text">联系我们</span><span class="menu-item-arrow">›</span></div>
+            <div class="menu-item"><span class="menu-item-icon">🚪</span><span class="menu-item-text" style="color:#c97a6a;">退出登录</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div class="nav-item" onclick="goTo('home')"><span class="nav-icon">🏠</span><span class="nav-label">首页</span></div>
+        <div class="nav-item" onclick="goTo('profile')"><span class="nav-icon">📁</span><span class="nav-label">档案</span></div>
+        <div class="nav-item" onclick="goTo('community')"><span class="nav-icon">🌿</span><span class="nav-label">社区</span></div>
+        <div class="nav-item" onclick="goTo('member')"><span class="nav-icon">⭐</span><span class="nav-label">会员</span></div>
+        <div class="nav-item active" onclick="goTo('me')"><span class="nav-icon">👤</span><span class="nav-label">我的</span></div>
+      </div>
+    </div>
+  </div>
+
+    <!-- COMMUNITY -->
+    <div class="screen" id="community">
+      <div class="community-header">
+        <div class="home-logo" style="padding:0;"><span>🌿</span>温暖社区</div>
+        <div class="community-tabs">
+          <div class="ctab active" id="ctab-ai" onclick="switchCtab('ai')">✨ AI 生成</div>
+          <div class="ctab" id="ctab-memory" onclick="switchCtab('memory')">🕰️ 珍贵回忆</div>
+        </div>
+      </div>
+
+      <!-- AI Gallery Tab -->
+      <div class="scroll-area" id="cpanel-ai">
+        <div class="ai-gallery">
+          <!-- Card 1: tall video -->
+          <div class="gallery-card tall">
+            <div class="gallery-thumb h-tall" style="background:linear-gradient(145deg,#2a2018,#3d2e1e);">
+              <span style="font-size:52px;animation:float 3s ease-in-out infinite;">🐕</span>
+              <div class="gallery-type-badge video">▶ 视频</div>
+            </div>
+            <div class="gallery-info">
+              <div class="gallery-pet">小饼干</div>
+              <div class="gallery-meta"><span>金毛 · 3岁</span><span class="gallery-likes">❤️ 128</span></div>
+            </div>
+          </div>
+          <!-- Card 2: short img -->
+          <div class="gallery-card">
+            <div class="gallery-thumb h-short" style="background:linear-gradient(145deg,#E8E0D5,#D5C9B8);">
+              <span style="font-size:36px;">🐈</span>
+              <div class="gallery-type-badge img">🖼 图片</div>
+            </div>
+            <div class="gallery-info">
+              <div class="gallery-pet">橘子</div>
+              <div class="gallery-meta"><span>橘猫</span><span class="gallery-likes">❤️ 84</span></div>
+            </div>
+          </div>
+          <!-- Card 3: short video -->
+          <div class="gallery-card">
+            <div class="gallery-thumb h-short" style="background:linear-gradient(145deg,#201c18,#352c22);">
+              <span style="font-size:36px;animation:float 3s ease-in-out infinite;">🐇</span>
+              <div class="gallery-type-badge video">▶ 视频</div>
+            </div>
+            <div class="gallery-info">
+              <div class="gallery-pet">雪球</div>
+              <div class="gallery-meta"><span>荷兰猪</span><span class="gallery-likes">❤️ 62</span></div>
+            </div>
+          </div>
+          <!-- Card 4: short img -->
+          <div class="gallery-card">
+            <div class="gallery-thumb h-short" style="background:linear-gradient(145deg,#EAE0D4,#D8CFC4);">
+              <span style="font-size:36px;">🐩</span>
+              <div class="gallery-type-badge img">🖼 图片</div>
+            </div>
+            <div class="gallery-info">
+              <div class="gallery-pet">泡芙</div>
+              <div class="gallery-meta"><span>贵宾</span><span class="gallery-likes">❤️ 51</span></div>
+            </div>
+          </div>
+          <!-- Card 5: tall img -->
+          <div class="gallery-card tall">
+            <div class="gallery-thumb h-tall" style="background:linear-gradient(145deg,#F0E8DC,#E0D4C4);">
+              <span style="font-size:52px;">🐈‍⬛</span>
+              <div class="gallery-type-badge img">🖼 图片</div>
+            </div>
+            <div class="gallery-info">
+              <div class="gallery-pet">夜夜</div>
+              <div class="gallery-meta"><span>黑猫</span><span class="gallery-likes">❤️ 203</span></div>
+            </div>
+          </div>
+          <!-- Card 6 -->
+          <div class="gallery-card">
+            <div class="gallery-thumb h-short" style="background:linear-gradient(145deg,#1e1a14,#2e2418);">
+              <span style="font-size:36px;animation:float 3s ease-in-out infinite;">🐶</span>
+              <div class="gallery-type-badge video">▶ 视频</div>
+            </div>
+            <div class="gallery-info">
+              <div class="gallery-pet">豆豆</div>
+              <div class="gallery-meta"><span>柴犬</span><span class="gallery-likes">❤️ 97</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="height:16px;"></div>
+      </div>
+
+      <!-- Memory Feed Tab -->
+      <div class="scroll-area" id="cpanel-memory" style="display:none;">
+        <div class="mem-feed">
+          <!-- Post 1 -->
+          <div class="mem-card">
+            <div class="mem-card-top">
+              <div class="mem-user-ava">🌸</div>
+              <div>
+                <div class="mem-user-name">糯米的妈妈</div>
+                <div class="mem-user-time">3天前 · 橘猫 糯米</div>
+              </div>
+            </div>
+            <div class="mem-text">今天是我们相遇的第5年。那年你还那么小，现在窗台上只有你留下的猫毛。谢谢你陪我走过那段最难的时光 🍊</div>
+            <div class="mem-imgs two">
+              <div class="mem-img" style="font-size:36px;">🐈</div>
+              <div class="mem-img" style="font-size:36px;">☀️</div>
+            </div>
+            <div class="mem-actions">
+              <div class="mem-action liked" onclick="toggleLike(this)">❤️ 136</div>
+              <div class="mem-action">💬 24</div>
+              <div class="mem-action">↗ 分享</div>
+            </div>
+          </div>
+          <!-- Post 2 -->
+          <div class="mem-card">
+            <div class="mem-card-top">
+              <div class="mem-user-ava">🌙</div>
+              <div>
+                <div class="mem-user-name">星星爸爸</div>
+                <div class="mem-user-time">1周前 · 柴犬 星星</div>
+              </div>
+            </div>
+            <div class="mem-text">每次出门它都要跟着。现在每次开门，还是会下意识往地上看一眼。想你，小傻狗。</div>
+            <div class="mem-imgs one">
+              <div class="mem-img" style="font-size:52px;">🐕</div>
+            </div>
+            <div class="mem-actions">
+              <div class="mem-action" onclick="toggleLike(this)">🤍 88</div>
+              <div class="mem-action">💬 31</div>
+              <div class="mem-action">↗ 分享</div>
+            </div>
+          </div>
+          <!-- Post 3 -->
+          <div class="mem-card">
+            <div class="mem-card-top">
+              <div class="mem-user-ava">🌷</div>
+              <div>
+                <div class="mem-user-name">泡泡主人</div>
+                <div class="mem-user-time">2周前 · 兔子 泡泡</div>
+              </div>
+            </div>
+            <div class="mem-text">它最喜欢蜷在我脖子边睡觉，那种温热的小重量再也感受不到了。但用念宝生成的视频里，它还是那个样子，谢谢这个产品。</div>
+            <div class="mem-actions">
+              <div class="mem-action" onclick="toggleLike(this)">🤍 214</div>
+              <div class="mem-action">💬 57</div>
+              <div class="mem-action">↗ 分享</div>
+            </div>
+          </div>
+        </div>
+        <div style="height:16px;"></div>
+      </div>
+
+      <!-- Post FAB -->
+      <div class="post-fab" onclick="openPostModal()">＋</div>
+
+      <div class="nav-bar">
+        <div class="nav-item" onclick="goTo('home')"><span class="nav-icon">🏠</span><span class="nav-label">首页</span></div>
+        <div class="nav-item" onclick="goTo('profile')"><span class="nav-icon">📁</span><span class="nav-label">档案</span></div>
+        <div class="nav-item active" onclick="goTo('community')"><span class="nav-icon">🌿</span><span class="nav-label">社区</span></div>
+        <div class="nav-item" onclick="goTo('member')"><span class="nav-icon">⭐</span><span class="nav-label">会员</span></div>
+        <div class="nav-item" onclick="goTo('me')"><span class="nav-icon">👤</span><span class="nav-label">我的</span></div>
+      </div>
+
+      <!-- Post modal -->
+      <div class="post-modal" id="postModal">
+        <div class="post-sheet">
+          <div class="post-sheet-title">分享到社区</div>
+          <div class="post-type-row">
+            <div class="post-type-btn sel" onclick="selPostType(this)">
+              <div class="ptype-icon">✨</div>
+              <div>AI 生成</div>
+              <div style="font-size:11px;color:var(--text-mid);margin-top:2px;">分享AI生成的<br>图片或视频</div>
+            </div>
+            <div class="post-type-btn" onclick="selPostType(this)">
+              <div class="ptype-icon">🕰️</div>
+              <div>珍贵回忆</div>
+              <div style="font-size:11px;color:var(--text-mid);margin-top:2px;">分享与它的<br>真实照片和故事</div>
+            </div>
+          </div>
+          <div style="background:var(--warm-yellow);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--text-mid);line-height:1.6;margin-bottom:12px;">
+            🔒 仅分享你选择的内容，其余回忆仅自己可见
+          </div>
+          <button class="gen-btn" style="margin:0 0 8px;" onclick="closePostModal()">下一步 →</button>
+          <button class="post-close" onclick="closePostModal()">取消</button>
+        </div>
+      </div>
+    </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-title">页面导航</div>
+    <button class="page-btn active" id="btn-splash" onclick="goTo('splash')">🐾 启动页</button>
+    <button class="page-btn" id="btn-home" onclick="goTo('home')">🏠 首页</button>
+    <button class="page-btn" id="btn-profile" onclick="goTo('profile')">📁 宠物档案</button>
+    <button class="page-btn" id="btn-video" onclick="goTo('video')">🎬 AI视频生成</button>
+    <button class="page-btn" id="btn-today" onclick="goTo('today')">📅 那年今日</button>
+    <button class="page-btn" id="btn-community" onclick="goTo('community')">🌿 温暖社区</button>
+    <button class="page-btn" id="btn-member" onclick="goTo('member')">⭐ 付费会员</button>
+    <button class="page-btn" id="btn-me" onclick="goTo('me')">👤 个人中心</button>
+  </div>
+</div>
+
+<script>
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('btn-' + id);
+  if (btn) btn.classList.add('active');
+}
+
+// ===== MULTI-PET DATA =====
+const pets = [
+  {
+    emoji: '🐈', name: '毛球', breed: '橘猫 · 女孩 · 2015.03.12 生',
+    tags: ['粘人精', '爱晒太阳', '贪吃鬼'],
+    years: '8年', photos: '312', memories: '47',
+    dailyMsg: '主人，今天我也在默默陪着你呀，记得好好吃饭哦～',
+    mem: [
+      { icon:'🏠', title:'第一次带它回家', desc:'那天下着小雨，它缩在纸箱里，眼睛圆圆的...', date:'2015年3月15日' },
+      { icon:'🎂', title:'毛球1岁生日', desc:'买了小蛋糕，它把鱼片都挑出来吃掉了😂', date:'2016年3月12日' },
+      { icon:'☀️', title:'它最爱的午后角落', desc:'窗台边的那片阳光，是它永远的领地', date:'2021年7月20日' },
+    ]
+  },
+  {
+    emoji: '🐕', name: '饼干', breed: '金毛 · 男孩 · 2018.06.03 生',
+    tags: ['超级粘人', '爱接球', '怕雷声'],
+    years: '5年', photos: '528', memories: '62',
+    dailyMsg: '主人！今天有没有想我？我在这里等你回家呢，汪～',
+    mem: [
+      { icon:'🐾', title:'饼干第一次学握手', desc:'那个笨乎乎的小爪子，每次都用力过猛...', date:'2018年8月10日' },
+      { icon:'⛲', title:'公园里的下午', desc:'它追着松鼠跑了一圈又一圈，最后累趴在草地上', date:'2020年10月5日' },
+      { icon:'🌧️', title:'第一次打雷', desc:'它钻进我被窝里，抖个不停，好心疼', date:'2019年7月3日' },
+    ]
+  },
+  {
+    emoji: '🐇', name: '雪球', breed: '荷兰侏儒兔 · 女孩 · 2020.01.15 生',
+    tags: ['胆小鬼', '爱啃木头', '超软糯'],
+    years: '3年', photos: '186', memories: '28',
+    dailyMsg: '主人，我在这里哦，你的怀抱是最暖的地方～',
+    mem: [
+      { icon:'🥬', title:'第一次吃蔬菜', desc:'小嘴巴一动一动的，把芹菜叶子嚼得津津有味', date:'2020年2月20日' },
+      { icon:'🌙', title:'最爱的月光夜晚', desc:'它总是在傍晚时分最活泼，在笼子里跑来跑去', date:'2021年5月10日' },
+      { icon:'🤍', title:'最后的温柔', desc:'那天它趴在我掌心里，闭着眼睛，好安静', date:'2023年4月8日' },
+    ]
+  }
+];
+
+let currentPetIdx = 0;
+
+function renderProfileHeader(idx) {
+  const p = pets[idx];
+  document.getElementById('profileHeader').innerHTML = `
+    <div class="profile-top">
+      <div class="profile-avatar">${p.emoji}</div>
+      <div class="profile-info">
+        <div class="profile-pet-name">${p.name}</div>
+        <div class="profile-pet-breed">${p.breed}</div>
+        <div class="profile-tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="profile-stats">
+      <div class="stat-item"><div class="stat-num">${p.years}</div><div class="stat-label">陪伴时光</div></div>
+      <div class="stat-item"><div class="stat-num">${p.photos}</div><div class="stat-label">张照片</div></div>
+      <div class="stat-item"><div class="stat-num">${p.memories}</div><div class="stat-label">段回忆</div></div>
+    </div>
+  `;
+  document.querySelector('.memories-list').innerHTML = p.mem.map(m => `
+    <div class="memory-item">
+      <div class="memory-thumb">${m.icon}</div>
+      <div class="memory-info">
+        <div class="memory-title">${m.title}</div>
+        <div class="memory-desc">${m.desc}</div>
+        <div class="memory-date">${m.date}</div>
+      </div>
+    </div>
+  `).join('');
+  document.querySelector('.section-title').textContent = `${p.name}的珍贵回忆`;
+}
+
+function renderHomeHero(idx) {
+  const p = pets[idx];
+  document.getElementById('homeHeroName').textContent = `${p.name}的纪念空间`;
+  document.getElementById('homeHeroAvatar').textContent = p.emoji;
+  document.querySelector('.daily-from').textContent = `🐾 ${p.name}今日寄语`;
+  document.querySelector('.daily-text').textContent = `「${p.dailyMsg}」`;
+}
+
+function switchPet(el, idx) {
+  currentPetIdx = idx;
+  document.querySelectorAll('#profilePetSwitcher .pet-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderProfileHeader(idx);
+  // sync home switcher too
+  document.querySelectorAll('#homePetSwitcher .pet-chip').forEach((c,i) => {
+    c.classList.toggle('active', i === idx);
+  });
+  renderHomeHero(idx);
+}
+
+function switchHomePet(el, idx) {
+  currentPetIdx = idx;
+  document.querySelectorAll('#homePetSwitcher .pet-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderHomeHero(idx);
+  // sync profile switcher
+  document.querySelectorAll('#profilePetSwitcher .pet-chip').forEach((c,i) => {
+    c.classList.toggle('active', i === idx);
+  });
+  renderProfileHeader(idx);
+}
+
+// init on load
+renderProfileHeader(0);
+
+
+function switchCtab(tab) {
+  document.querySelectorAll('.ctab').forEach(t => t.classList.remove('active'));
+  document.getElementById('ctab-' + tab).classList.add('active');
+  document.getElementById('cpanel-ai').style.display = tab === 'ai' ? 'block' : 'none';
+  document.getElementById('cpanel-memory').style.display = tab === 'memory' ? 'flex' : 'none';
+  if (tab === 'memory') document.getElementById('cpanel-memory').style.flexDirection = 'column';
+}
+
+function openPostModal() {
+  document.getElementById('postModal').classList.add('show');
+}
+function closePostModal() {
+  document.getElementById('postModal').classList.remove('show');
+}
+
+function selPostType(el) {
+  document.querySelectorAll('.post-type-btn').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function toggleLike(el) {
+  const isLiked = el.classList.contains('liked');
+  const text = el.textContent;
+  const num = parseInt(text.replace(/\D/g, ''));
+  if (isLiked) {
+    el.classList.remove('liked');
+    el.textContent = '🤍 ' + (num - 1);
+  } else {
+    el.classList.add('liked');
+    el.textContent = '❤️ ' + (num + 1);
+  }
+}
+
+
+function selStyle(el) {
+  document.querySelectorAll('.style-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function selectPlan(el) {
+  document.querySelectorAll('.plan-card').forEach(c => c.style.borderColor = 'transparent');
+  el.style.borderColor = 'var(--accent)';
+}
+
+function generateVideo() {
+  const overlay = document.getElementById('loadingOverlay');
+  const result = document.getElementById('videoResult');
+  const fill = document.getElementById('progressFill');
+  
+  overlay.classList.add('show');
+  result.classList.remove('show');
+  
+  // Reset animation
+  fill.style.animation = 'none';
+  fill.offsetHeight; // trigger reflow
+  fill.style.animation = 'progress 8s linear forwards';
+  
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    result.classList.add('show');
+  }, 8000);
+}
+</script>
+</body>
+</html>
